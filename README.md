@@ -1,13 +1,5 @@
 # Content Shield
+Content Shield is a Python project that provides a dashboard for tracking trial conversion and risk-analysis usage.
 
-Automated Copyright Clearance and Licensing
-
-## Usage
-
-1. Create a `Content` object with title, author, and text.
-2. Upload the content using `ContentShield.upload_content`.
-3. Get the copyright information using `ContentShield.get_copyright_info`.
-
-## Testing
-
-Run `pytest` to execute the tests.
+## Installation
+To install the project, run the following command:

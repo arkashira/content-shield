@@ -4,11 +4,11 @@ build-backend = "poetry.masonry.api"
 
 [tool.poetry]
 name = "content-shield"
-version = "0.1.0"
-description = "Automated Copyright Clearance and Licensing"
+version = "1.0.0"
+description = ""
 
 [tool.poetry.dependencies]
 python = "^3.8"
 
 [tool.poetry.dev-dependencies]
-pytest = "^6.2"
+pytest = "^6.2.5"

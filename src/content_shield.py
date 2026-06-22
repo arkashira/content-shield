@@ -1,33 +1,31 @@
 import json
 from dataclasses import dataclass
-from typing import Dict
+from datetime import datetime, timedelta
+from typing import List
 
 @dataclass
-class Content:
-    title: str
-    author: str
-    text: str
+class Metric:
+    trial_signups: int
+    paid_conversions: int
+    average_risk_score: float
 
 class ContentShield:
     def __init__(self):
-        self.copyright_info = {}
+        self.metrics = {}
 
-    def upload_content(self, content: Content) -> Dict:
-        # Simulate automated copyright clearance and licensing information
-        self.copyright_info[content.title] = {
-            "author": content.author,
-            "license": "CC BY-SA 4.0"
-        }
-        return self.copyright_info[content.title]
+    def update_metrics(self, month: str, trial_signups: int, paid_conversions: int, average_risk_score: float):
+        self.metrics[month] = Metric(trial_signups, paid_conversions, average_risk_score)
 
-    def get_copyright_info(self, title: str) -> Dict:
-        return self.copyright_info.get(title, {})
+    def get_metrics(self, month: str):
+        return self.metrics.get(month)
 
-def main():
-    content_shield = ContentShield()
-    content = Content("Example Title", "John Doe", "Example text")
-    print(content_shield.upload_content(content))
-    print(content_shield.get_copyright_info("Example Title"))
+    def refresh_metrics(self, data: List[dict]):
+        for metric in data:
+            month = metric['month']
+            trial_signups = metric['trial_signups']
+            paid_conversions = metric['paid_conversions']
+            average_risk_score = metric['average_risk_score']
+            self.update_metrics(month, trial_signups, paid_conversions, average_risk_score)
 
-if __name__ == "__main__":
-    main()
+    def get_dashboard_metrics(self):
+        return list(self.metrics.values())
