@@ -1,44 +1,45 @@
-from content_shield import ContentShield, Metric
 import pytest
+import json
+from content_shield import ContentShield, ContentCheckResult
 
-def test_update_metrics():
-    shield = ContentShield()
-    shield.update_metrics('2022-01', 10, 5, 0.5)
-    metric = shield.get_metrics('2022-01')
-    assert metric.trial_signups == 10
-    assert metric.paid_conversions == 5
-    assert metric.average_risk_score == 0.5
+def test_check_content_valid():
+    content_shield = ContentShield({})
+    result = content_shield.check_content("Hello World")
+    assert result.success
+    assert result.message == "Content is valid"
 
-def test_refresh_metrics():
-    shield = ContentShield()
-    data = [
-        {'month': '2022-01', 'trial_signups': 10, 'paid_conversions': 5, 'average_risk_score': 0.5},
-        {'month': '2022-02', 'trial_signups': 15, 'paid_conversions': 10, 'average_risk_score': 0.7}
-    ]
-    shield.refresh_metrics(data)
-    metrics = shield.get_dashboard_metrics()
-    assert len(metrics) == 2
-    assert metrics[0].trial_signups == 10
-    assert metrics[0].paid_conversions == 5
-    assert metrics[0].average_risk_score == 0.5
-    assert metrics[1].trial_signups == 15
-    assert metrics[1].paid_conversions == 10
-    assert metrics[1].average_risk_score == 0.7
+def test_check_content_empty():
+    content_shield = ContentShield({})
+    result = content_shield.check_content("")
+    assert not result.success
+    assert result.message == "Content is empty"
 
-def test_get_dashboard_metrics():
-    shield = ContentShield()
-    shield.update_metrics('2022-01', 10, 5, 0.5)
-    shield.update_metrics('2022-02', 15, 10, 0.7)
-    metrics = shield.get_dashboard_metrics()
-    assert len(metrics) == 2
-    assert metrics[0].trial_signups == 10
-    assert metrics[0].paid_conversions == 5
-    assert metrics[0].average_risk_score == 0.5
-    assert metrics[1].trial_signups == 15
-    assert metrics[1].paid_conversions == 10
-    assert metrics[1].average_risk_score == 0.7
+def test_check_content_prohibited_word():
+    content_shield = ContentShield({})
+    result = content_shield.check_content("Hello prohibited_word World")
+    assert not result.success
+    assert result.message == "Prohibited word found"
 
-def test_get_metrics_none():
-    shield = ContentShield()
-    metric = shield.get_metrics('2022-01')
-    assert metric is None
+def test_integrate_with_vscode_enabled():
+    content_shield = ContentShield({})
+    with open("vscode_config.json", "w") as f:
+        json.dump({"content_shield_enabled": True}, f)
+    assert content_shield.integrate_with_vscode()
+
+def test_integrate_with_vscode_disabled():
+    content_shield = ContentShield({})
+    with open("vscode_config.json", "w") as f:
+        json.dump({"content_shield_enabled": False}, f)
+    assert not content_shield.integrate_with_vscode()
+
+def test_integrate_with_github_enabled():
+    content_shield = ContentShield({})
+    with open("test_repo_github_config.json", "w") as f:
+        json.dump({"content_shield_enabled": True}, f)
+    assert content_shield.integrate_with_github("test_repo")
+
+def test_integrate_with_github_disabled():
+    content_shield = ContentShield({})
+    with open("test_repo_github_config.json", "w") as f:
+        json.dump({"content_shield_enabled": False}, f)
+    assert not content_shield.integrate_with_github("test_repo")

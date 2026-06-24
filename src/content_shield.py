@@ -1,31 +1,39 @@
 import json
 from dataclasses import dataclass
-from datetime import datetime, timedelta
 from typing import List
 
 @dataclass
-class Metric:
-    trial_signups: int
-    paid_conversions: int
-    average_risk_score: float
+class ContentCheckResult:
+    success: bool
+    message: str
 
 class ContentShield:
-    def __init__(self):
-        self.metrics = {}
+    def __init__(self, config: dict):
+        self.config = config
 
-    def update_metrics(self, month: str, trial_signups: int, paid_conversions: int, average_risk_score: float):
-        self.metrics[month] = Metric(trial_signups, paid_conversions, average_risk_score)
+    def check_content(self, content: str) -> ContentCheckResult:
+        if not content:
+            return ContentCheckResult(False, "Content is empty")
+        if "prohibited_word" in content:
+            return ContentCheckResult(False, "Prohibited word found")
+        return ContentCheckResult(True, "Content is valid")
 
-    def get_metrics(self, month: str):
-        return self.metrics.get(month)
+    def integrate_with_vscode(self) -> bool:
+        try:
+            with open("vscode_config.json", "r") as f:
+                vscode_config = json.load(f)
+            if vscode_config.get("content_shield_enabled"):
+                return True
+        except FileNotFoundError:
+            pass
+        return False
 
-    def refresh_metrics(self, data: List[dict]):
-        for metric in data:
-            month = metric['month']
-            trial_signups = metric['trial_signups']
-            paid_conversions = metric['paid_conversions']
-            average_risk_score = metric['average_risk_score']
-            self.update_metrics(month, trial_signups, paid_conversions, average_risk_score)
-
-    def get_dashboard_metrics(self):
-        return list(self.metrics.values())
+    def integrate_with_github(self, repo_name: str) -> bool:
+        try:
+            with open(f"{repo_name}_github_config.json", "r") as f:
+                github_config = json.load(f)
+            if github_config.get("content_shield_enabled"):
+                return True
+        except FileNotFoundError:
+            pass
+        return False
